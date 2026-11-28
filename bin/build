@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TARGET="${1:-all}" # php | go | frankenphp | js | all
+
+find_tast_purs_dir() {
+  if [[ -n "${TAST_PURS_DIR:-}" ]]; then
+    echo "$TAST_PURS_DIR"
+    return
+  fi
+  local candidate
+  for candidate in "$ROOT"/../../purescript/.stack-work/dist/*/ghc-*/build/purs; do
+    if [[ -x "$candidate/purs" ]]; then
+      echo "$candidate"
+      return
+    fi
+  done
+  if command -v purs >/dev/null 2>&1; then
+    dirname "$(command -v purs)"
+    return
+  fi
+  echo "Error: TAST purs compiler not found. Set TAST_PURS_DIR=/path/to/purs-dir" >&2
+  exit 1
+}
+
+build_php() {
+  local purs_dir
+  purs_dir="$(find_tast_purs_dir)"
+  echo "=== Building phpurs (PureScript -> PHP) ==="
+  (cd "$ROOT/targets/php" && PATH="$purs_dir:$PATH" spago build)
+}
+
+build_go() {
+  local purs_dir
+  purs_dir="$(find_tast_purs_dir)"
+  echo "=== Building gopurs (PureScript -> Go) ==="
+  (cd "$ROOT/targets/go" && PATH="$purs_dir:$PATH" GOPURS_GO_PACKAGES=0 spago build)
+}
+
+build_frankenphp() {
+  echo "=== Building FrankenPHP Go extension image (sfpurs-frankenphp) ==="
+  docker build -t sfpurs-frankenphp "$ROOT/targets/go"
+}
+
+build_js() {
+  echo "=== Building official PureScript JS target ==="
+  local js_purs_dir="${OFFICIAL_PURS_DIR:-}"
+  if [[ -n "$js_purs_dir" ]]; then
+    (cd "$ROOT/targets/js" && PATH="$js_purs_dir:$PATH" spago build)
+  else
+    (cd "$ROOT/targets/js" && spago build)
+  fi
+}
+
+case "$TARGET" in
+  php) build_php ;;
+  go) build_go ;;
+  frankenphp) build_go && build_frankenphp ;;
+  js) build_js ;;
+  all) build_php && build_go && build_frankenphp ;;
+  *) echo "Usage: $0 [php|go|frankenphp|js|all]" >&2; exit 2 ;;
+esac

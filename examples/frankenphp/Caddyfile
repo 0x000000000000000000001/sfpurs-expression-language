@@ -1,0 +1,10 @@
+{
+    frankenphp {
+        worker /workspace/examples/frankenphp/public/index.php
+    }
+}
+
+:8080 {
+    root * /workspace/examples/frankenphp/public
+    php_server
+}

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+MODE="${1:-all}" # all | phpurs | frankenphp
+cd "$ROOT"
+
+run_phpurs() {
+  echo "=== PHPUnit (phpurs pure PHP fallback) ==="
+  SFPURS_MODE=phpurs vendor/bin/phpunit
+}
+
+run_frankenphp() {
+  if ! docker image inspect sfpurs-frankenphp >/dev/null 2>&1; then
+    echo "Error: Docker image 'sfpurs-frankenphp' not found. Run './bin/build frankenphp' first." >&2
+    exit 1
+  fi
+  echo "=== PHPUnit (FrankenPHP Go extension compiled by gopurs) ==="
+  docker run --rm -v "$ROOT:/workspace" -w /workspace sfpurs-frankenphp \
+    sh -c 'SFPURS_MODE=frankenphp frankenphp php-cli vendor/bin/phpunit'
+}
+
+case "$MODE" in
+  phpurs) run_phpurs ;;
+  frankenphp) run_frankenphp ;;
+  all)
+    run_phpurs
+    if docker image inspect sfpurs-frankenphp >/dev/null 2>&1; then
+      echo ""
+      run_frankenphp
+    fi
+    ;;
+  *) echo "Usage: $0 [all|phpurs|frankenphp]" >&2; exit 2 ;;
+esac

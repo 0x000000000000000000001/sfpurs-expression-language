@@ -1,0 +1,13 @@
+ref/
+targets/php/output/
+targets/php/.spago/
+targets/php/.purmeta/
+targets/php/vendor/
+targets/go/output/
+targets/go/.spago/
+targets/go/.purmeta/
+targets/js/output/
+targets/js/.spago/
+vendor/
+.phpunit.cache/
+.DS_Store

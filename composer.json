@@ -1,0 +1,28 @@
+{
+    "name": "sfpurs/expression-language",
+    "description": "Symfony ExpressionLanguage core written once in PureScript, compiled to pure PHP (phpurs) and a native FrankenPHP Go extension (gopurs)",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["symfony", "expression-language", "frankenphp", "purescript", "go", "extension"],
+    "require": {
+        "php": ">=8.4.1",
+        "symfony/expression-language": "^8.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5|^12.0|^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sfpurs\\ExpressionLanguage\\": "php/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Sfpurs\\ExpressionLanguage\\Tests\\": "php/tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "bench": "php bench/bench.php"
+    }
+}

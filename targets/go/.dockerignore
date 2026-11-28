@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!ext/
+!ext/**
+!output/go.mod
+!output/gopurs_runtime/
+!output/gopurs_runtime/**
+!output/purescript/
+!output/purescript/**
